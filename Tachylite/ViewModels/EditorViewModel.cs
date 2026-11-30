@@ -927,7 +927,7 @@ public partial class EditorViewModel : ViewModelBase
                             {
                                 Content = new TextBlock()
                                 {
-                                    Text = "x",
+                                    Text = "×",
                                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                                     HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                                     TextTrimming = TextTrimming.CharacterEllipsis,
@@ -967,7 +967,7 @@ public partial class EditorViewModel : ViewModelBase
                             {
                                 Content = new TextBlock()
                                 {
-                                    Text = "x",
+                                    Text = "×",
                                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                                     HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
                                 },
