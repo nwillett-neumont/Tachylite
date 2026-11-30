@@ -493,8 +493,8 @@ public class FileSystemService : IFileSystemService
     public void CopyFile(string chestPath, string destinationPath, string filePath)
     {
 
-        if (Path.GetRelativePath(chestPath, destinationPath).Contains("..")) throw new IOException("Destination not within chest path");
-        if (Path.GetRelativePath(chestPath, filePath).Contains("..")) throw new IOException("File not within chest path");
+        if (Path.GetRelativePath(chestPath, destinationPath).StartsWith("..")) throw new IOException("Destination not within chest path");
+        if (Path.GetRelativePath(chestPath, filePath).StartsWith("..")) throw new IOException("File not within chest path");
         if (!Directory.Exists(chestPath) || !Directory.Exists(destinationPath)) throw new IOException("A required folder does not exist");
         if (!File.Exists(filePath)) throw new IOException("A required file does not exist"); 
 
@@ -518,8 +518,8 @@ public class FileSystemService : IFileSystemService
     }
     public void CopyFolder(string chestPath, string destinationPath, string folderPath)
     {
-        if (Path.GetRelativePath(chestPath, destinationPath).Contains("..")) throw new IOException("Destination not within chest path");
-        if (Path.GetRelativePath(chestPath, folderPath).Contains("..")) throw new IOException("Folder not within chest path");
+        if (Path.GetRelativePath(chestPath, destinationPath).StartsWith("..")) throw new IOException("Destination not within chest path");
+        if (Path.GetRelativePath(chestPath, folderPath).StartsWith("..")) throw new IOException("Folder not within chest path");
         if (!Directory.Exists(chestPath) || !Directory.Exists(destinationPath) || !Directory.Exists(folderPath)) throw new IOException("A required folder does not exist");
 
         string newFolderPath = Path.Combine(destinationPath, Path.GetFileName(folderPath));
@@ -574,18 +574,46 @@ public class FileSystemService : IFileSystemService
 
     public string GetPdfConfigurationFileName(string chestPath, string documentPath)
     {
-        throw new NotImplementedException();
+        if (!IsValidChest(chestPath)) throw new IOException("No chest exists at given path");
+        else if (!File.Exists(documentPath)) throw new IOException("The given file does not exist");
+        else if (GetFileType(documentPath) != FileType.PDF) throw new IOException("The given file is not a PDF document.");
+        else if (!Path.IsPathFullyQualified(documentPath)) throw new IOException("Document path is not fully qualified.");
+        else if (Path.GetRelativePath(chestPath, documentPath).StartsWith("..") || 
+                Path.GetPathRoot(chestPath) != Path.GetPathRoot(documentPath)) throw new IOException("The given file is not inside of a chest.");
+
+        string pdfConfigFilePath = Path.GetRelativePath(chestPath, documentPath)
+                                    .Replace(Path.DirectorySeparatorChar, '.')
+                                    .Replace(Path.AltDirectorySeparatorChar, '.')
+                                    .Replace("..", "") + ".json";
+
+        return pdfConfigFilePath.StartsWith('.') ? pdfConfigFilePath : '.' + pdfConfigFilePath;
     }
     public string GetPdfConfigurationFilePath(string chestPath, string documentPath)
     {
-        throw new NotImplementedException();
+        if (!IsValidChest(chestPath)) throw new IOException("No chest exists at given path");
+        else if (!File.Exists(documentPath)) throw new IOException("The given file does not exist");
+        else if (GetFileType(documentPath) != FileType.PDF) throw new IOException("The given file is not a PDF document.");
+        else if (!Path.IsPathFullyQualified(documentPath)) throw new IOException("Document path is not fully qualified.");
+        else if (Path.GetRelativePath(chestPath, documentPath).StartsWith("..") || 
+                Path.GetPathRoot(chestPath) != Path.GetPathRoot(documentPath)) throw new IOException("The given file is not inside of a chest.");
+
+        return Path.Combine(Path.GetDirectoryName(documentPath)!, GetPdfConfigurationFileName(chestPath, documentPath));
     }
     public PdfDocumentConfigurationModel CreatePdfConfigurationModel(string configFilePath)
     {
-        throw new NotImplementedException();
+        if (!File.Exists(configFilePath)) throw new IOException("File path given does not point to a valid file.");
+        else if (!Path.IsPathFullyQualified(configFilePath)) throw new IOException("Path given is not fully qualified.");
+        else if (GetFileType(configFilePath) != FileType.JSON) throw new IOException("The path given is not a JSON file.");
+
+        string configFileContents = File.ReadAllText(configFilePath);
+
+        PdfDocumentConfigurationModel configuration = JsonSerializer.Deserialize<PdfDocumentConfigurationModel>(configFileContents) ?? new() { Breakouts = [] };
+
+        return configuration;
     }
     public void SavePdfConfigurationFile(PdfDocumentConfigurationModel pdfConfigurationModel, string pdfConfigurationFilePath)
     {
-        throw new NotImplementedException();
+        string configFileJson = JsonSerializer.Serialize(pdfConfigurationModel);
+        File.WriteAllText(pdfConfigurationFilePath, configFileJson);
     }
 }
