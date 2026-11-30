@@ -1,8 +1,10 @@
 using System;
+using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Tachylite.Core.Models;
 using Tachylite.Core.Services;
 using Tachylite.Factories;
+using Tachylite.Models;
 using Tachylite.ViewModels;
 
 namespace Tachylite;
@@ -23,11 +25,20 @@ public static class ServiceCollectionExtensions
             path => ActivatorUtilities.CreateInstance<EditorViewModel>(serviceProvider, path));
 
         collection.AddSingleton<Func<string, MarkdownEditorViewModel>>(serviceProvider =>
-            path => ActivatorUtilities.CreateInstance<MarkdownEditorViewModel>(serviceProvider, path));
+            path => ActivatorUtilities.CreateInstance<MarkdownFileEditorViewModel>(serviceProvider, path));
 
-        collection.AddSingleton<Func<string, PdfEditorViewModel>>(serviceProvider =>
-            path => ActivatorUtilities.CreateInstance<PdfEditorViewModel>(
-            serviceProvider, path, PdfPageBackgroundImageType.Bitmap));
+        collection.AddSingleton<Func<Action<string>, string, PdfBreakoutModel, MarkdownEditorViewModel>>(serviceProvider =>
+            (saveField, fieldContent, breakoutModel) => ActivatorUtilities.CreateInstance<MarkdownBreakoutEditorViewModel>(serviceProvider, saveField, fieldContent, breakoutModel));
+
+        // Modified by OpenCode Big Pickle: breakouts need the grouped EditorViewModel callbacks.
+        collection.AddSingleton<Func<string, string, Func<Action<string>, string, PdfBreakoutModel, MarkdownEditorViewModel>, PdfEditorCallbacks, PdfEditorViewModel>>(serviceProvider =>
+            (path, chestPath, markdownBreakoutEditorViewModelFactory, callbacks) => ActivatorUtilities.CreateInstance<PdfEditorViewModel>(
+                serviceProvider,
+                path,
+                chestPath,
+                markdownBreakoutEditorViewModelFactory,
+                callbacks,
+                PdfPageBackgroundImageType.Bitmap));
 
         collection.AddSingleton<Func<HomeWindowViewModel>>(serviceProvider =>
             () => serviceProvider.GetRequiredService<HomeWindowViewModel>());
