@@ -919,7 +919,9 @@ public partial class EditorViewModel : ViewModelBase
                             new TextBlock() 
                             {
                                 Text = Path.GetFileName(Path.GetFullPath(filePath)), 
-                                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center 
+                                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                                TextTrimming = TextTrimming.CharacterEllipsis,
+                                MaxWidth = 260
                             },
                             new Button ()
                             {
@@ -959,7 +961,7 @@ public partial class EditorViewModel : ViewModelBase
                                 Text = Path.GetFileName(Path.GetFullPath(filePath)), 
                                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                                 TextTrimming = TextTrimming.CharacterEllipsis,
-                                MaxWidth = 280
+                                MaxWidth = 260
                             },
                             new Button ()
                             {
