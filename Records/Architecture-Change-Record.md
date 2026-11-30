@@ -19,3 +19,7 @@
 - AI usage for PDF-related items. 11/13/2026. After discussing with my Capstone Proctor, I have come to the conclusion that this projects implementation should focus on unique features, and I should spend as little time as possible when creating a PDF viewing and editing experience. So going forward, at least for the Capstone period, I will be using OpenCode's Big Pickle model to generate those viewing and editing user interface features. I still spent some time designing the Core PdfDocumentModels, IPdfService, and the PdfService, so I will be handling those.
 
 - AI usage for fixing memory leaks and IOExceptions on Markdown saving. 11/16/2026. I used OpenCode's Big Pickle model to find out why my Exception thrown on file opening immediately after creation issue was still happening. I have spent too long on figuring out this issue, and I don't have a lot of experience managing memory and concurrency in C#, so I decided it was best to leverage AI to solve this problem.
+
+- Pdf configuration files now stored next to pdf files. 11/25/2026. I decided to store PDF configuration files next to their document to avoid any identical naming conventions. (abc/def.ghi.pdf would result in the same file name as abc/def.ghi.pdf given my logic.)
+
+- Pdf configuration files are now created automatically. 11/25/2026. Pdf configuration files are now created automatically on opening, which differs from my original design.
