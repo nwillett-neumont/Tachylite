@@ -14,13 +14,13 @@
       <Setter Property="Background" Value="#00000000" />
       <Setter Property="FontSize" Value="16" />
       <Setter Property="Padding" Value="8,8" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
     </Style>
   </UserControl.Styles>
 <Grid ColumnDefinitions="30*,70*">
     <StackPanel Orientation="Vertical">
       <Label Target="recentsList" Content="Recent Chests:" />
-      <ScrollViewer MaxHeight="800">
+      <ScrollViewer MaxHeight="800" >
         <ItemsControl x:Name="recentsList" Grid.Column="1" ItemsSource="{Binding RecentsButtons}">
         </ItemsControl>
       </ScrollViewer>

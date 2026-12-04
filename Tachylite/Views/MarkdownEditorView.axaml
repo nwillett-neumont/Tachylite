@@ -9,17 +9,17 @@
             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
             x:Class="Tachylite.Views.MarkdownEditorView"
             x:DataType="vm:MarkdownEditorViewModel">
-    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" RowDefinitions="5*, 95*">
-        <Button x:Name="SwitchButton" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding SwitchView}" Content="{Binding SwitchButtonText}"></Button>
-        <Panel IsVisible="{Binding EditorIsVisible}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Row="1">
+    
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" RowDefinitions="100*">
+        <Border IsVisible="{Binding EditorIsVisible}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="12" Grid.Row="0">
             <TextBox Text="{Binding EditorText, Mode=TwoWay}" TextWrapping="Wrap" AcceptsReturn="True" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <TextBox.KeyBindings>
                     <KeyBinding Gesture="Ctrl+Z" Command="{Binding Undo}"></KeyBinding>
                     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveMarkdownFile}"></KeyBinding>
                 </TextBox.KeyBindings>
             </TextBox>
-        </Panel>
-        <Panel IsVisible="{Binding PreviewIsVisible}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Row="1">
+        </Border>
+        <Border IsVisible="{Binding PreviewIsVisible}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="12" Grid.Row="0">
             <html:HtmlPanel Text="{Binding MarkdownHtml}"
                             Background="Black"
                             Padding="8">
@@ -30,6 +30,9 @@
                     }
                 </html:HtmlPanel.BaseStylesheet>
             </html:HtmlPanel>
-        </Panel>
+        </Border>
+        <Border Classes="panelItem" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="12" Grid.Row="0">
+            <Button x:Name="SwitchButton" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding SwitchView}" Content="{Binding SwitchButtonText}"></Button>
+        </Border>
     </Grid>
 </UserControl>

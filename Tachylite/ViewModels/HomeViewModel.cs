@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tachylite.Core.Services;
@@ -60,17 +63,47 @@ public partial class HomeViewModel : ViewModelBase
     {
         string[] recents = _fileSystemService.GetRecents();
         RecentsButtons = [];
+        
         foreach(string path in recents)
         {
             Button button = new() 
             {
-                Content = path,
+                Content = new TextBlock()
+                {
+                    Text = path,
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                },
                 Command = LoadChestCommand,
                 CommandParameter = path,
             };
+
+            var recentsContextMenuItems = new List<MenuItem>
+            {
+                new()
+                {
+                    Header = "Remove from recents",
+                    Command = RemoveRecentCommand,
+                    CommandParameter = button
+                }
+            };
+
+            button.SetValue(ToolTip.TipProperty, path);
+
+            button.SetValue(Control.ContextMenuProperty, new ContextMenu()
+            {
+                ItemsSource = recentsContextMenuItems,
+                
+            });
             button.Classes.Add("recent-button");
             RecentsButtons.Add(button);
         }
+    }
+
+    [RelayCommand]
+    public void RemoveRecent(Button recentButton)
+    {
+        RecentsButtons.Remove(recentButton);
+        _fileSystemService.RemoveRecent((recentButton.Content as TextBlock).Text);
     }
 
     [RelayCommand]

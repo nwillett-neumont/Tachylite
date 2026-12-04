@@ -244,7 +244,7 @@ public partial class EditorView : UserControl
 
     private void Click_FileButton(object? sender, PointerPressedEventArgs e)
     {
-        if (sender != null && (sender is Border) && (sender as Border)!.DataContext is FileTreeNode)
+        if (sender != null && (sender is Border) && (sender as Border)!.DataContext is FileTreeNode && e.Properties.IsLeftButtonPressed)
         {
             ((sender as Border)?.DataContext as FileTreeNode)?.Command?.Execute(((sender as Border)?.DataContext as FileTreeNode)?.CommandParameter);
         }

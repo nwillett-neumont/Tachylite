@@ -1,14 +1,6 @@
 using System;
-using System.Diagnostics;
-using System.Drawing;
-using System.IO;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
-using System.Threading;
 using System.Threading.Tasks;
-using Aspose.Pdf.Operators;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Tachylite.Core.Models;
 using Tachylite.Core.Services;
 using Tachylite.Tests.Core.Services;
 
