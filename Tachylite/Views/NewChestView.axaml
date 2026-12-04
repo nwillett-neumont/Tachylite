@@ -36,7 +36,8 @@
     <TextBlock Classes="validation-error"
       Text="{Binding CreatePathError}"
       IsVisible="{Binding CreatePathIsInvalid}" />
-    <ComboBox ItemsSource="{Binding TemplateNames}" SelectedIndex="0" SelectedValue="{Binding SelectedTemplate}" MaxDropDownHeight="200">
+    <Label Target="chestTemplate">Chest Template:</Label>
+    <ComboBox Name="chestTemplate" ItemsSource="{Binding TemplateNames}" SelectedIndex="0" SelectedValue="{Binding SelectedTemplate}" MaxDropDownHeight="200">
     </ComboBox>
     <StackPanel Orientation="Horizontal"
       VerticalAlignment="Center"

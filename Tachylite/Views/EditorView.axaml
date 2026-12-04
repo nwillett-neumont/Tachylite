@@ -10,11 +10,20 @@
             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
             x:Class="Tachylite.Views.EditorView"
             x:DataType="vm:EditorViewModel">
-  <!-- Styles for validation -->
+  
   <UserControl.Styles>
+    <!-- Styles for validation -->
     <Style Selector="TextBox.invalid">
       <Setter Property="BorderBrush" Value="Red" />
       <Setter Property="PlaceholderText" Value="Path must point to a valid chest" />
+    </Style>    
+    <!-- Styles to make the application pretty -->
+    <Style Selector="Border.panelItem">
+      <Setter Property="Background" Value="{DynamicResource SystemControlTransientBackgroundBrush}">
+        <!-- <SolidColorBrush Color="{DynamicResource SystemAccentColor}" Opacity="0.4"></SolidColorBrush> -->
+      </Setter>
+      <Setter Property="Margin" Value="2" />
+      <Setter Property="CornerRadius" Value="12" />
     </Style>
   </UserControl.Styles>
 
@@ -22,7 +31,7 @@
   <UserControl.Resources>  
     <ResourceDictionary>
       <Flyout x:Key="ControlFlyout" Placement="Top">
-        <Button Height="40" Width="40" Command="{Binding ToggleTemplateDialog}" Content="{DynamicResource TemplateIcon}" />
+        <Button Height="40" Width="40" Command="{Binding ToggleTemplateDialog}" Content="{DynamicResource TemplateIcon}" ToolTip.Tip="{Binding TemplateToolTip}" />
       </Flyout>
       <!-- Theme-specific icons -->
       <ResourceDictionary.ThemeDictionaries>
@@ -54,102 +63,134 @@
   <Grid>
     <Grid HorizontalAlignment="Stretch" RowDefinitions="Auto, *, Auto" >
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="15*" MinWidth="240" />
+        <ColumnDefinition Width="15*" MinWidth="260" />
         <ColumnDefinition Width="1" />
         <ColumnDefinition Width="85*" MinWidth="320" />
       </Grid.ColumnDefinitions>
 
       <!-- Top Controls -->
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Spacing="8" Grid.Column="0" Grid.Row="0">
-        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleCreateMarkdownDialog}" Content="{DynamicResource MarkdownIcon}" />
-        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleImportPdfDialog}" Content="{DynamicResource PdfIcon}" />
-        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleNewFolderDialog}" Content="{DynamicResource NewFolderIcon}" />
-        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleDuplicateDialog}" Content="{DynamicResource DuplicateIcon}" />
-        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleDiceRollerDialog}" Content="{DynamicResource DieIcon}" />
+      <Border VerticalAlignment="Top"  Grid.Column="0" Grid.Row="0" Classes="panelItem" Padding="8">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleCreateMarkdownDialog}" Content="{DynamicResource MarkdownIcon}" ToolTip.Tip="Create a new Markdown note" />
+        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleImportPdfDialog}" Content="{DynamicResource PdfIcon}" ToolTip.Tip="Import a PDF from your filesystem" />
+        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleNewFolderDialog}" Content="{DynamicResource NewFolderIcon}" ToolTip.Tip="Create a new folder" />
+        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleDuplicateDialog}" Content="{DynamicResource DuplicateIcon}" ToolTip.Tip="Duplicate a file or folder" />
+        <Button MaxHeight="40" MaxWidth="40" Command="{Binding ToggleDiceRollerDialog}" Content="{DynamicResource DieIcon}" ToolTip.Tip="Toggle virtual dice roller" />
       </StackPanel>
+      </Border>
       <!-- FileTree -->
-      <TreeView ItemsSource="{Binding FileTree}" Background="Transparent" Grid.Column="0" Grid.Row="1">
-        <TreeView.Styles>
-          <Style Selector="TreeViewItem">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="VerticalAlignment" Value="Stretch" />
-          </Style>
-        </TreeView.Styles>
-        <TreeView.ContextMenu>
-          <ContextMenu>
-            <MenuItem Header="Create New Markdown File"
-                      Command="{Binding ToggleContextMenuCreateMarkdownDialogCommand}"
-                      CommandParameter="{Binding ChestPath}"  />
-            <MenuItem Header="Import PDF File"
-                      Command="{Binding ToggleContextMenuImportPdfDialogCommand}"
-                      CommandParameter="{Binding ChestPath}"  />
-            <MenuItem Header="Create New Folder"
-                      Command="{Binding ToggleContextMenuNewFolderDialogCommand}"
-                      CommandParameter="{Binding ChestPath}"  />
-          </ContextMenu>
-        </TreeView.ContextMenu>
-        <TreeView.DataTemplates>
-          <TreeDataTemplate DataType="models:FolderTreeNode" ItemsSource="{Binding Children}">
-            <Border ToolTip.Tip="{Binding Path}" ToolTip.ShowDelay="1800" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="Transparent">
-              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" HorizontalAlignment="Left" />
-              <Border.ContextMenu>
-                  <ContextMenu>
-                    <MenuItem Header="Rename Folder" 
-                              Command="{Binding RenameCommand}"
-                              CommandParameter="{Binding Path}" />
-                    <MenuItem Header="Create New Markdown File" 
-                              Command="{Binding CreateMarkdownFileCommand}"
-                              CommandParameter="{Binding Path}" />
-                    <MenuItem Header="Import PDF File" 
-                              Command="{Binding ImportPdfFileCommand}"
-                              CommandParameter="{Binding Path}" />
-                    <MenuItem Header="Create New Folder" 
-                              Command="{Binding CreateFolderCommand}"
-                              CommandParameter="{Binding Path}" />
-                    <MenuItem Header="Duplicate Item Into Folder" 
-                              Command="{Binding DuplicateCommand}"
-                              CommandParameter="{Binding Path}" />
-                  </ContextMenu>
-                </Border.ContextMenu>
-            </Border>
-          </TreeDataTemplate>
-          <TreeDataTemplate DataType="models:FileTreeNode">
-            <Border ToolTip.Tip="{Binding Path}" ToolTip.ShowDelay="1800" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="Transparent" PointerPressed="Click_FileButton">
-              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" HorizontalAlignment="Left" />
-              <Border.ContextMenu>
-                  <ContextMenu>
-                    <MenuItem Header="Rename File" 
-                              Command="{Binding RenameCommand}"
-                              CommandParameter="{Binding Path}" />
-                  </ContextMenu>
-                </Border.ContextMenu>
-            </Border>
-          </TreeDataTemplate>
-        </TreeView.DataTemplates>
-      </TreeView>
+      <Border Grid.Column="0" Grid.Row="1" Classes="panelItem" Padding="8">
+        <TreeView ItemsSource="{Binding FileTree}"  >
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem">
+              <Setter Property="HorizontalAlignment" Value="Stretch" />
+              <Setter Property="VerticalAlignment" Value="Stretch" />
+              <Setter Property="CornerRadius" Value="12" />
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Create New Markdown File"
+                        Command="{Binding ToggleContextMenuCreateMarkdownDialogCommand}"
+                        CommandParameter="{Binding ChestPath}"  />
+              <MenuItem Header="Import PDF File"
+                        Command="{Binding ToggleContextMenuImportPdfDialogCommand}"
+                        CommandParameter="{Binding ChestPath}"  />
+              <MenuItem Header="Create New Folder"
+                        Command="{Binding ToggleContextMenuNewFolderDialogCommand}"
+                        CommandParameter="{Binding ChestPath}"  />
+            </ContextMenu>
+          </TreeView.ContextMenu>
+          <TreeView.DataTemplates>
+            <TreeDataTemplate DataType="models:FolderTreeNode" ItemsSource="{Binding Children}">
+              <Border ToolTip.Tip="{Binding Path}" ToolTip.ShowDelay="1800" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="Transparent">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                <Border.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Rename Folder" 
+                                Command="{Binding RenameCommand}"
+                                CommandParameter="{Binding Path}" />
+                      <MenuItem Header="Create New Markdown File" 
+                                Command="{Binding CreateMarkdownFileCommand}"
+                                CommandParameter="{Binding Path}" />
+                      <MenuItem Header="Import PDF File" 
+                                Command="{Binding ImportPdfFileCommand}"
+                                CommandParameter="{Binding Path}" />
+                      <MenuItem Header="Create New Folder" 
+                                Command="{Binding CreateFolderCommand}"
+                                CommandParameter="{Binding Path}" />
+                      <MenuItem Header="Duplicate Item Into Folder" 
+                                Command="{Binding DuplicateCommand}"
+                                CommandParameter="{Binding Path}" />
+                    </ContextMenu>
+                  </Border.ContextMenu>
+              </Border>
+            </TreeDataTemplate>
+            <TreeDataTemplate DataType="models:FileTreeNode">
+              <Border ToolTip.Tip="{Binding Path}" ToolTip.ShowDelay="1800" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="Transparent" PointerPressed="Click_FileButton">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                <Border.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Rename File" 
+                                Command="{Binding RenameCommand}"
+                                CommandParameter="{Binding Path}" />
+                    </ContextMenu>
+                  </Border.ContextMenu>
+              </Border>
+            </TreeDataTemplate>
+          </TreeView.DataTemplates>
+        </TreeView>
+      </Border>
       <!-- Bottom Controls -->
-      <Grid VerticalAlignment="Bottom"
-            ColumnDefinitions="*,Auto,Auto"
-            Grid.Column="0"
-            Grid.Row="2">
-        <Viewbox Stretch="Uniform" StretchDirection="Both" MaxHeight="18">
-          <TextBlock Text="{Binding ChestName}"
-                  VerticalAlignment="Center"
-                  HorizontalAlignment="Center"
-                  ToolTip.Tip="{Binding ChestPath}"
-                  Margin="8,0,8,0"
-                  Grid.Column="0" />
-        </Viewbox>
-        <Button MaxHeight="40" MaxWidth="40" Margin="0,0,8,0" Flyout="{StaticResource ControlFlyout}" Grid.Column="1" Content="{DynamicResource MenuIcon}" />
-        <Button MaxHeight="40" MaxWidth="40" Margin="0,0,8,0" Command="{Binding CloseChest}" Grid.Column="2" Content="{DynamicResource CloseFolderIcon}" />
-      </Grid>
-      <GridSplitter ResizeBehavior="BasedOnAlignment" ResizeDirection="Columns" Background="{DynamicResource SystemAccentColor}" Width="1" CornerRadius="6" Grid.Column="1" Grid.Row="0" Grid.RowSpan="3" />
+      <Border VerticalAlignment="Bottom"
+              Classes="panelItem"
+              Padding="10"
+              Grid.Column="0"
+              Grid.Row="2">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <Viewbox Stretch="Uniform" StretchDirection="Both" MaxHeight="18">
+            <TextBlock Text="{Binding ChestName}"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    ToolTip.Tip="{Binding ChestPath}"
+                    Margin="8,0,8,0"
+                    Grid.Column="0" />
+          </Viewbox>
+          <Button MaxHeight="40" MaxWidth="40" Margin="0,0,8,0" Flyout="{StaticResource ControlFlyout}" Grid.Column="1" Content="{DynamicResource MenuIcon}" ToolTip.Tip="Show additional controls menu" />
+          <Button MaxHeight="40" MaxWidth="40" Margin="0,0,8,0" Command="{Binding CloseChest}" Grid.Column="2" Content="{DynamicResource CloseFolderIcon}" ToolTip.Tip="Close the chest and go back home" />
+        </Grid>
+      </Border>
+      <GridSplitter ResizeBehavior="BasedOnAlignment"
+                    ResizeDirection="Columns"
+                    Classes="accent-on-hover" 
+                    Width="3" 
+                    CornerRadius="6" 
+                    Grid.Column="1" 
+                    Grid.Row="0" 
+                    Grid.RowSpan="3" >
+        <GridSplitter.Styles>
+          <Style Selector="GridSplitter">
+          <Setter Property="Transitions">
+              <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.3"/>
+              </Transitions>
+            </Setter>
+          </Style>
+          
+          <Style Selector="GridSplitter:pointerover">
+              <Setter Property="Background">
+                <SolidColorBrush Color="{DynamicResource SystemAccentColor}" Opacity="0.45" ></SolidColorBrush>
+              </Setter>
+          </Style>
+        </GridSplitter.Styles>
+      </GridSplitter>
       
       <!-- Changed by OpenCode Big Pickle: tab strip scrolls horizontally instead of wrapping. -->
       <TabControl ItemsSource="{Binding Tabs}" 
                   SelectedItem="{Binding CurrentTab}"
                   HorizontalAlignment="Stretch"
                   VerticalAlignment="Stretch"
+                  Padding="0,8,0,0"
                   Grid.Column="2"
                   Grid.Row="0"
                   Grid.RowSpan="3">
@@ -168,15 +209,15 @@
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}">
               <DockPanel>
-                <ScrollViewer DockPanel.Dock="{TemplateBinding TabStripPlacement}"
-                              HorizontalScrollBarVisibility="Auto"
+                <Border Classes="panelItem" DockPanel.Dock="{TemplateBinding TabStripPlacement}" MinHeight="50">
+                  <ScrollViewer HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled">
                   <ItemsPresenter Name="PART_ItemsPresenter"
                                   ItemsPanel="{TemplateBinding ItemsPanel}" />
                 </ScrollViewer>
-
+                </Border>
                 <ContentPresenter Name="PART_SelectedContentHost"
-                                  Margin="{TemplateBinding Padding}"
+                                  Margin="4,4,4,4"
                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                   Content="{TemplateBinding SelectedContent}"
@@ -189,6 +230,7 @@
         <TabControl.Styles>
           <Style Selector="TabItem">
             <Setter Property="DragDrop.AllowDrop" Value="True" />
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}"></Setter>
           </Style>
         </TabControl.Styles>
       </TabControl>
