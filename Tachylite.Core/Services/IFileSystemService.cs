@@ -12,6 +12,7 @@ public interface IFileSystemService
     public void AddRecent(string path);
     public string[] GetRecents();
     public void PopRecent();
+    public void RemoveRecent(string recentPath);
     public void CreateChestSubfolder(string chestPath, string? subfolder, string name);
     public void CreateMarkdownFile(string chestPath, string? subfolder, string name);
     public void ImportPdfFile(string chestPath, string? subfolder, string existingPdfPath);
@@ -40,4 +41,10 @@ public interface IFileSystemService
     public string GetPdfConfigurationFilePath(string chestPath, string documentPath);
     public PdfDocumentConfigurationModel CreatePdfConfigurationModel(string configFilePath);
     public void SavePdfConfigurationFile(PdfDocumentConfigurationModel pdfConfigurationModel, string pdfConfigurationFilePath);
+    // public ApplicationHistoryModel ReadApplicationHistory();
+    // public void WriteApplicationHistory();
+    // public Task WriteApplicationHistoryAsync();
+    // public ChestHistoryModel ReadChestHistory(string chestPath);
+    // public void WriteChestHistory(string chestPath);
+    // public Task WriteChestHistoryAsync(string chestPath);
 }
