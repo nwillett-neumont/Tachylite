@@ -5,9 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
-using Aspose.Pdf.Operators;
 using Tachylite.Core.Models;
 using Tachylite.Core.Services;
 
@@ -22,7 +20,7 @@ public class FileSystemService : IFileSystemService
     ### Welcome to Tachylite, the new home for all of your TTRPG stuff!
     """;
 
-    public string GetConfigurationDirectoryPath()
+    public static string GetConfigurationDirectoryPath()
     {
         string configurationDirectoryPath = "";
 
@@ -58,12 +56,13 @@ public class FileSystemService : IFileSystemService
 
     public bool UserConfigurationDirectoryExists()
     {
-        bool existsAndContainsItems = Path.Exists(GetConfigurationDirectoryPath()) && 
-            Path.Exists(Path.Combine(GetConfigurationDirectoryPath(), "shared")) &&
-            Path.Exists(Path.Combine(GetConfigurationDirectoryPath(), "backups")) &&
+        bool existsAndContainsItems = Directory.Exists(GetConfigurationDirectoryPath()) && 
+            Directory.Exists(Path.Combine(GetConfigurationDirectoryPath(), "shared")) &&
+            Directory.Exists(Path.Combine(GetConfigurationDirectoryPath(), "backups")) &&
             File.Exists(Path.Combine(GetConfigurationDirectoryPath(), "recents.json")) &&
             File.Exists(Path.Combine(GetConfigurationDirectoryPath(), "templates.json")) &&
-            File.Exists(Path.Combine(GetConfigurationDirectoryPath(), "settings.json"));
+            File.Exists(Path.Combine(GetConfigurationDirectoryPath(), "settings.json")) &&
+            File.Exists(Path.Combine(GetConfigurationDirectoryPath(), "history.json"));
 
         return existsAndContainsItems;
     }
@@ -78,6 +77,7 @@ public class FileSystemService : IFileSystemService
         File.WriteAllText(Path.Combine(configurationDirectoryPath, "settings.json"), "{}");
         File.WriteAllText(Path.Combine(configurationDirectoryPath, "recents.json"), "{\"Recents\":[]}");
         File.WriteAllText(Path.Combine(configurationDirectoryPath, "templates.json"), "{\"Templates\":[]}");
+        File.WriteAllText(Path.Combine(configurationDirectoryPath, "history.json"), "{\"History\":{}}");
     }
 
     public bool IsValidChest(string path)
@@ -92,6 +92,7 @@ public class FileSystemService : IFileSystemService
         Directory.CreateDirectory(chestPath);
         Directory.CreateDirectory(Path.Combine(chestPath, ".chest"));
         Directory.CreateDirectory(Path.Combine(chestPath, ".chest", "backups"));
+        File.WriteAllText(Path.Combine(chestPath, ".chest", "history.json"), "{\"Templates\":[]}");
         File.WriteAllText(Path.Combine(chestPath, "Hello.md"), newFileMessage);
 
         CopySharedFolderToChest(Path.Combine(GetConfigurationDirectoryPath(), "shared"), Path.Combine(chestPath, ".chest"));
@@ -159,6 +160,17 @@ public class FileSystemService : IFileSystemService
         }
         RecentFileList newRecentsModel = new() { Recents = newRecents };
         string newRecentsContent = JsonSerializer.Serialize(newRecentsModel);
+        File.WriteAllText(Path.Combine(GetConfigurationDirectoryPath(), "recents.json"), newRecentsContent);
+    }
+
+    public void RemoveRecent(string recentPath)
+    {
+        if (!IsValidChest(recentPath)) throw new IOException("Path supplied does not point to a valid chest.");
+
+        List<string> recents = [..GetRecents()];
+        recents.Remove(recentPath);
+
+        string newRecentsContent = JsonSerializer.Serialize(new RecentFileList() { Recents = [.. recents] });
         File.WriteAllText(Path.Combine(GetConfigurationDirectoryPath(), "recents.json"), newRecentsContent);
     }
 
@@ -567,7 +579,7 @@ public class FileSystemService : IFileSystemService
         {
             string rel = Path.GetRelativePath(sourceDir, file);
             string target = Path.Combine(destDir, rel);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
             File.Copy(file, target, overwrite);
         }
     }
@@ -597,7 +609,7 @@ public class FileSystemService : IFileSystemService
         else if (Path.GetRelativePath(chestPath, documentPath).StartsWith("..") || 
                 Path.GetPathRoot(chestPath) != Path.GetPathRoot(documentPath)) throw new IOException("The given file is not inside of a chest.");
 
-        return Path.Combine(Path.GetDirectoryName(documentPath)!, GetPdfConfigurationFileName(chestPath, documentPath));
+        return Path.Combine(Path.GetDirectoryName(documentPath), GetPdfConfigurationFileName(chestPath, documentPath));
     }
     public PdfDocumentConfigurationModel CreatePdfConfigurationModel(string configFilePath)
     {
